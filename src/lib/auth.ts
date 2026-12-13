@@ -2,7 +2,6 @@ import { mongodbAdapter } from "@better-auth/mongo-adapter";
 import { betterAuth } from "better-auth";
 import { nextCookies } from "better-auth/next-js";
 import { MongoClient } from "mongodb";
-import { sendEmail } from "./email";
 
 const mongoURI = process.env.MONGO_URI;
 
@@ -11,7 +10,7 @@ if (!mongoURI) {
 }
 
 const client = new MongoClient(mongoURI);
-const db = client.db("notes-manager");
+const db = client.db("study-circle"); // database name to be changed
 
 const githubClientId = process.env.GITHUB_CLIENT_ID;
 const githubClientSecret = process.env.GITHUB_CLIENT_SECRET;
@@ -27,24 +26,6 @@ export const auth = betterAuth({
   //...other options
   emailAndPassword: {
     enabled: true,
-
-    // Reset link expires after 15 minutes
-    resetPasswordTokenExpiresIn: 15 * 60,
-
-    // Revoke all active sessions after password reset
-    revokeSessionsOnPasswordReset: true,
-
-    sendResetPassword: async ({ user, url }) => {
-      await sendEmail({
-        to: user.email,
-        subject: "Reset your password",
-        text: `We received a request to reset your password. Follow this link to choose a new one: ${url}\n\nIf you didn't request this, you can safely ignore this email.`,
-        html: `<p>We received a request to reset your password.</p><p><a href="${url}">Choose a new password</a></p><p>If you didn't request this, you can safely ignore this email.</p>`,
-      });
-    },
-    onPasswordReset: async ({ user }) => {
-      console.log(`Password for user ${user.email} has been reset.`);
-    },
   },
   socialProviders: {
     ...(githubClientId && githubClientSecret

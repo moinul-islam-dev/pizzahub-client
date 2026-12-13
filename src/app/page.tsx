@@ -1,20 +1,12 @@
-import Image from "next/image";
-import React from "react";
-import { getCurrentUser } from "@/lib/auth/get-user";
+import { HeroSection } from '@/components/home/HeroSection';
+import React from 'react';
 
-const page = async () => {
-  const user = await getCurrentUser();
-
+const page = () => {
   return (
     <div>
-      {user.user?.image && (
-        <Image
-          src={user.user?.image}
-          alt={user.user.name.toUpperCase()}
-          width={150}
-          height={150}
-        />
-      )}
+      <HeroSection />
+
+      
     </div>
   );
 };
