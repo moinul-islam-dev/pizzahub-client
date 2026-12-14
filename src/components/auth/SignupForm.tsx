@@ -30,7 +30,11 @@ async function uploadImage(file: File): Promise<string> {
   return data.url as string;
 }
 
-export function SignupForm() {
+export function SignupForm({
+  redirectTo = "/dashboard",
+}: {
+  redirectTo?: string;
+}) {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
@@ -197,8 +201,9 @@ export function SignupForm() {
       }
 
       toast.success("Account created — welcome to PizzaHub!");
-      router.push("/dashboard");
-      router.refresh();
+      // replace (not push + refresh-after-push): avoids returning to the
+      // signup form via Back (its server guard bounces to the dashboard).
+      router.replace(redirectTo);
     } catch (err) {
       const msg = err instanceof Error ? err.message : "Sign up failed";
       setError(msg);
@@ -211,7 +216,7 @@ export function SignupForm() {
   const google = async () => {
     if (busy) return;
     setError("");
-    const res = await signInSocial("google");
+    const res = await signInSocial("google", redirectTo);
     if (res.success && res.url) {
       window.location.href = res.url;
     } else {

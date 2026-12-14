@@ -435,10 +435,12 @@ export default function DashboardPage() {
     void refetch().finally(() => setSessionRetryDone(true));
   }, [isPending, me, refetch]);
 
-  // Still signed out after the refetch: go to login (login reads `next`).
+  // Still signed out after the refetch: go to login (login reads `next`),
+  // preserving the exact path + view the user was headed to.
   useEffect(() => {
     if (!isPending && !me && sessionRetryDone) {
-      router.replace("/login?next=/dashboard");
+      const next = `${window.location.pathname}${window.location.search}`;
+      router.replace(`/login?next=${encodeURIComponent(next)}`);
     }
   }, [isPending, me, sessionRetryDone, router]);
   const [view, setView] = useState("overview");

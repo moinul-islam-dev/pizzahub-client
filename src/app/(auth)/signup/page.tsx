@@ -3,11 +3,21 @@ import { Suspense } from "react";
 import { SignupForm } from "@/components/auth/SignupForm";
 import { getCurrentUser } from "@/lib/actions/auth-actions";
 
-async function SignupInner() {
+interface SignupPageProps {
+  searchParams: Promise<{ next?: string; callbackUrl?: string }>;
+}
+
+async function SignupInner({ searchParams }: SignupPageProps) {
+  const params = await searchParams;
+  const candidate = params.next ?? params.callbackUrl;
+  const redirectTo =
+    candidate?.startsWith("/") && !candidate.startsWith("//")
+      ? candidate
+      : "/dashboard";
   // আগে থেকেই লগইন করা থাকলে সরাসরি ড্যাশবোর্ডে রিডাইরেক্ট করবে
   const session = await getCurrentUser();
   if (session?.user) {
-    redirect("/dashboard");
+    redirect(redirectTo);
   }
 
   return (
@@ -25,13 +35,13 @@ async function SignupInner() {
         </p>
 
         {/* Client-side interactive signup form */}
-        <SignupForm />
+        <SignupForm redirectTo={redirectTo} />
       </div>
     </section>
   );
 }
 
-export default function SignupPage() {
+export default function SignupPage(props: SignupPageProps) {
   return (
     <Suspense
       fallback={
@@ -40,7 +50,7 @@ export default function SignupPage() {
         </section>
       }
     >
-      <SignupInner />
+      <SignupInner {...props} />
     </Suspense>
   );
 }

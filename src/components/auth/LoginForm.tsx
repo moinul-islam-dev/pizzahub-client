@@ -29,12 +29,14 @@ export function LoginForm({
 
     await refreshSession(); // immediate Navbar/Dashboard sync
     toast.success("Welcome back!");
-    router.push(redirectTo);
-    router.refresh();
+    // replace (not push): back button must not return to the login form,
+    // whose server guard would bounce again. No router.refresh() after
+    // navigation — it races/cancels the in-flight route change.
+    router.replace(redirectTo);
   };
 
   const google = async () => {
-    const res = await signInSocial("google"); // Server Action -> OAuth URL
+    const res = await signInSocial("google", redirectTo); // Server Action -> OAuth URL
     if (res.success && res.url) {
       window.location.href = res.url;
     } else {
@@ -95,7 +97,14 @@ export function LoginForm({
 
       <p className="mt-5 text-center text-sm text-muted-foreground">
         New here?{" "}
-        <Link href="/signup" className="font-bold text-primary hover:underline">
+        <Link
+          href={
+            redirectTo === "/dashboard"
+              ? "/signup"
+              : `/signup?next=${encodeURIComponent(redirectTo)}`
+          }
+          className="font-bold text-primary hover:underline"
+        >
           Create an account
         </Link>
       </p>

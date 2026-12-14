@@ -124,8 +124,23 @@ export async function proxy(request: NextRequest) {
     return redirectTo(request, "/");
   }
 
-  // Signed-in users should not sit on login/signup.
-  if (isAuthPage) return redirectTo(request, "/dashboard");
+  // Signed-in users should not sit on login/signup — honor a safe internal
+  // return path (?next= / ?callbackUrl=) instead of always dumping to /dashboard.
+  if (isAuthPage) {
+    const raw =
+      request.nextUrl.searchParams.get("next") ??
+      request.nextUrl.searchParams.get("callbackUrl");
+    if (raw && raw.startsWith("/") && !raw.startsWith("//")) {
+      const dest = new URL(raw, request.url);
+      if (
+        dest.origin === request.nextUrl.origin &&
+        !AUTH_PAGES.has(dest.pathname)
+      ) {
+        return NextResponse.redirect(dest);
+      }
+    }
+    return redirectTo(request, "/dashboard");
+  }
 
   // Role isolation for dashboard sub-routes / role views (URL tampering defense).
   const required = requiredRoleFor(

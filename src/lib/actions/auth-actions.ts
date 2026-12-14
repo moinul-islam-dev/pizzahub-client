@@ -112,10 +112,13 @@ export const signIn = async ({ email, password }: SignInProps) => {
   }
 };
 
-export const signInSocial = async (provider: "google" | "github") => {
+export const signInSocial = async (
+  provider: "google" | "github",
+  callbackURL = "/dashboard",
+) => {
   try {
     const response = await auth.api.signInSocial({
-      body: { provider, callbackURL: "/" },
+      body: { provider, callbackURL },
     });
 
     const { url } = response;
