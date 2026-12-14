@@ -1,59 +1,61 @@
 import type { Metadata } from "next";
-import { Plus_Jakarta_Sans, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import { Geist, Geist_Mono } from "next/font/google";
 import { Toaster } from "react-hot-toast";
-import { Navbar } from "@/components/navbar/Navbar";
-import { ThemeProvider } from "@/components/theme-provider";
-import { getCurrentUser } from "@/lib/auth/get-user";
-// import { Footer } from "@/components/footer/Footer";
+import "./globals.css";
+import Footer from "@/components/Footer";
+import Navbar from "@/components/navbar/Navbar";
+import { cn } from "@/lib/utils";
 
-const plusJakartaSans = Plus_Jakarta_Sans({
-  variable: "--font-sans",
-  subsets: ["latin"],
-  weight: ["400", "500", "600", "700", "800"],
-});
-
+const geist = Geist({ subsets: ["latin"], variable: "--font-sans" });
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
 });
 
 export const metadata: Metadata = {
-  title: "Pizza Hub | Hot & Fresh Artisan Slices",
+  title: "PizzaHub — Artisan Pizza Marketplace",
   description:
-    "Order handcrafted, wood-fired pizzas made with fresh, locally sourced ingredients.",
+    "Handcrafted wood-fired pizzas from local pizzerias. Hot & fresh slice, delivered.",
 };
 
-export default async function RootLayout({
+export default function RootLayout({
   children,
-}: Readonly<{
+}: {
   children: React.ReactNode;
-}>) {
-  // আপনার তৈরি করা server helper থেকে কারেন্ট ইউজার আনা হচ্ছে
-  const { success, user } = await getCurrentUser();
-
+}) {
   return (
     <html
       lang="en"
       suppressHydrationWarning
-      className={`${plusJakartaSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={cn(
+        "h-full",
+        "antialiased",
+        geistMono.variable,
+        "font-sans",
+        geist.variable,
+      )}
     >
-      <body className="min-h-full flex flex-col">
-        <ThemeProvider
-          attribute="class"
-          defaultTheme="light"
-          enableSystem
-          disableTransitionOnChange
-        >
-          <Toaster position="top-right" />
-
-          {/* Set isAuthenticated to true when success is true and a user exists. */}
-          <Navbar initialUser={success ? user : null} />
-
-          <main className="flex-1">{children}</main>
-
-          {/* <Footer /> */}
-        </ThemeProvider>
+      <head>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `try{if(localStorage.theme==='dark'||(!localStorage.theme&&matchMedia('(prefers-color-scheme: dark)').matches))document.documentElement.classList.add('dark')}catch(e){}`,
+          }}
+        />
+      </head>
+      <body className="min-h-full flex flex-col bg-background text-foreground">
+        <Navbar />
+        <main className="flex-1">{children}</main>
+        <Footer />
+        <Toaster
+          position="top-right"
+          toastOptions={{
+            style: {
+              borderRadius: "999px",
+              background: "var(--card)",
+              color: "var(--foreground)",
+            },
+          }}
+        />
       </body>
     </html>
   );

@@ -17,13 +17,20 @@ export const getCurrentUser = async () => {
       };
     }
 
+    const user = session.user as typeof session.user & {
+      role?: string;
+      premium?: boolean;
+    };
+
     return {
       success: true,
       user: {
-        id: session.user.id,
-        name: session.user.name,
-        email: session.user.email,
-        image: session.user.image,
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image ?? null,
+        role: user.role ?? "user",
+        premium: user.premium ?? false,
       },
     };
   } catch (err) {

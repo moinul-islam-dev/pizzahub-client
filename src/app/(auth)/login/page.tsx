@@ -1,69 +1,53 @@
+import { redirect } from "next/navigation";
 import { Suspense } from "react";
-import { Card, CardContent, CardHeader } from "@/components/ui/card";
-import { Separator } from "@/components/ui/separator";
-import { LoginForm } from "../_components/login-form";
+import { LoginForm } from "@/components/auth/LoginForm";
+import { getCurrentUser } from "@/lib/actions/auth-actions";
 
-function LoginFormSkeleton() {
+interface LoginPageProps {
+  searchParams: Promise<{ next?: string }>;
+}
+
+async function LoginInner({ searchParams }: LoginPageProps) {
+  const params = await searchParams;
+  const redirectTo =
+    params.next && params.next.startsWith("/") ? params.next : "/dashboard";
+
+  // যদি ইউজার আগে থেকেই লগইন করা থাকে, তবে সরাসরি ড্যাশবোর্ড/টার্গেট পেজে পাঠিয়ে দেবে
+  const session = await getCurrentUser();
+  if (session?.user) {
+    redirect(redirectTo);
+  }
+
   return (
-    <div className="flex flex-col gap-6">
-      <Card>
-        <CardHeader className="space-y-2">
-          {/* CardTitle placeholder */}
-          <div className="h-6 w-44 animate-pulse rounded-md bg-muted" />
-          {/* CardDescription placeholder */}
-          <div className="h-4 w-64 animate-pulse rounded-md bg-muted" />
-        </CardHeader>
+    <section className="mx-auto flex w-full max-w-5xl justify-center px-4 py-14 sm:px-6">
+      <div className="w-full max-w-md rounded-[2rem] border border-border/60 bg-card p-7 shadow-sm sm:p-9">
+        <span className="rounded-full bg-accent px-3 py-1 text-xs font-bold text-accent-foreground">
+          Welcome back
+        </span>
+        <h1 className="mt-3 font-heading text-3xl font-extrabold">
+          Sign in to PizzaHub
+        </h1>
+        <p className="mt-1 text-sm text-muted-foreground">
+          Order hot &amp; fresh, or manage your pizzeria.
+        </p>
 
-        <CardContent>
-          <div className="flex flex-col gap-5">
-            {/* Email Field */}
-            <div className="space-y-2">
-              <div className="h-4 w-12 animate-pulse rounded bg-muted" />
-              <div className="h-9 w-full animate-pulse rounded-md bg-muted" />
-            </div>
-
-            {/* Password Field */}
-            <div className="space-y-2">
-              <div className="flex items-center justify-between">
-                <div className="h-4 w-16 animate-pulse rounded bg-muted" />
-                <div className="h-4 w-32 animate-pulse rounded bg-muted" />
-              </div>
-              <div className="h-9 w-full animate-pulse rounded-md bg-muted" />
-            </div>
-
-            {/* Submit Button & Social Logins */}
-            <div className="flex flex-col gap-3 pt-1">
-              <div className="h-9 w-full animate-pulse rounded-md bg-muted" />
-
-              <Separator className="my-4 h-px bg-gray-200" />
-
-              <div className="h-9 w-full animate-pulse rounded-md bg-muted" />
-              <div className="h-9 w-full animate-pulse rounded-md bg-muted" />
-
-              {/* Sign up link placeholder */}
-              <div className="mx-auto mt-1 h-4 w-48 animate-pulse rounded bg-muted" />
-            </div>
-          </div>
-        </CardContent>
-      </Card>
-    </div>
+        {/* Client-side interactive login form */}
+        <LoginForm redirectTo={redirectTo} />
+      </div>
+    </section>
   );
 }
 
-interface PageProps {
-  searchParams: Promise<{ passwordReset?: string }>;
-}
-
-export default async function Page({ searchParams }: PageProps) {
-  const { passwordReset } = await searchParams;
-
+export default function LoginPage(props: LoginPageProps) {
   return (
-    <div className="flex min-h-svh w-full items-center justify-center p-6 md:p-10">
-      <div className="w-full max-w-sm">
-        <Suspense fallback={<LoginFormSkeleton />}>
-          <LoginForm passwordReset={passwordReset} />
-        </Suspense>
-      </div>
-    </div>
+    <Suspense
+      fallback={
+        <section className="mx-auto flex w-full max-w-5xl justify-center px-4 py-14 sm:px-6">
+          <div className="h-64 w-full max-w-md animate-pulse rounded-[2rem] bg-muted" />
+        </section>
+      }
+    >
+      <LoginInner {...props} />
+    </Suspense>
   );
 }

@@ -1,56 +1,36 @@
 import Link from "next/link";
-import { cn } from "@/lib/utils";
+import { NavbarClient, type NavbarUser } from "./NavbarClient";
 import { NavbarWrapper } from "./NavbarWrapper";
-import { NavbarContent, SessionUser } from "./NavbarContent";
 
-interface NavbarProps {
-  initialUser?: SessionUser | null;
-}
+export { Avatar } from "./Avatar";
 
-export function Navbar({ initialUser = null }: NavbarProps) {
+export default function Navbar({
+  initialUser = null,
+}: {
+  initialUser?: NavbarUser | null;
+}) {
   return (
     <NavbarWrapper>
-      <nav className="mx-auto flex h-full max-w-5xl items-center justify-between px-4 sm:px-6">
-        {/* বাম পাশ: Overlapping Brand Logo (PizzaHub) */}
-        <div className="relative flex items-center h-full">
-          <Link
-            href="/"
-            className="relative z-50 flex items-center focus:outline-none"
-            aria-label="PizzaHub Home"
-          >
-            <div
-              className={cn(
-                "flex flex-col items-center justify-center rounded-full bg-accent text-accent-foreground shadow-md transition-all duration-500 ease-in-out select-none text-center",
-                "h-20 w-20 sm:h-28 sm:w-28 lg:h-[168px] lg:w-[168px] translate-y-3 sm:translate-y-6 lg:translate-y-11 p-2 sm:p-3 lg:p-4",
-                "group-data-[scrolled=true]:h-14 group-data-[scrolled=true]:w-14 sm:group-data-[scrolled=true]:h-14 sm:group-data-[scrolled=true]:w-14 lg:group-data-[scrolled=true]:h-14 lg:group-data-[scrolled=true]:w-14 group-data-[scrolled=true]:translate-y-0 group-data-[scrolled=true]:p-1.5",
-              )}
-            >
-              <span
-                className={cn(
-                  "font-heading font-extrabold tracking-tight leading-none transition-all duration-300",
-                  "text-xs sm:text-base lg:text-[1.45rem]",
-                  "group-data-[scrolled=true]:text-[10px] sm:group-data-[scrolled=true]:text-[10px] lg:group-data-[scrolled=true]:text-[10px]",
-                )}
-              >
-                PizzaHub
-              </span>
+      <div className="relative mx-auto flex h-24 max-w-5xl items-center justify-end gap-3 px-4 pt-5 pb-3 transition-all duration-500 ease-in-out sm:px-6 lg:h-28 group-data-[scrolled=true]:h-20 group-data-[scrolled=true]:py-2.5">
+        {/* Server-rendered overlapping circular brand badge */}
+        <Link
+          href="/"
+          aria-label="PizzaHub home"
+          className="absolute left-4 z-50 grid h-20 w-20 shrink-0 translate-y-3 place-items-center rounded-full bg-accent text-center text-accent-foreground shadow-md transition-all duration-500 ease-in-out sm:left-6 sm:h-28 sm:w-28 sm:translate-y-6 lg:h-[168px] lg:w-[168px] lg:translate-y-11 group-data-[scrolled=true]:h-14 group-data-[scrolled=true]:w-14 group-data-[scrolled=true]:translate-y-0"
+        >
+          <span>
+            <span className="block font-heading text-base font-extrabold leading-none sm:text-2xl lg:text-3xl group-data-[scrolled=true]:text-sm">
+              PizzaHub
+            </span>
+            <span className="mt-1 hidden text-[10px] font-semibold sm:block lg:text-xs group-data-[scrolled=true]:hidden">
+              hot &amp; fresh slice
+            </span>
+          </span>
+        </Link>
 
-              <span
-                className={cn(
-                  "font-medium tracking-tight opacity-90 transition-all duration-300 mt-1",
-                  "text-[8px] sm:text-[11px] lg:text-xs",
-                  "group-data-[scrolled=true]:hidden",
-                )}
-              >
-                hot &amp; fresh slice
-              </span>
-            </div>
-          </Link>
-        </div>
-
-        {/* ডান পাশ: Reactive NavLinks + Auth Buttons / Profile Dropdown */}
-        <NavbarContent initialUser={initialUser} />
-      </nav>
+        {/* Client-side auth links, theme toggle, profile dropdown & mobile drawer */}
+        <NavbarClient initialUser={initialUser} />
+      </div>
     </NavbarWrapper>
   );
 }

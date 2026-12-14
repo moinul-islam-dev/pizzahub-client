@@ -2,22 +2,137 @@
 @import "tw-animate-css";
 @import "shadcn/tailwind.css";
 
-@custom-variant dark (&:is(.dark *));
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  /* Soft Warm Cream Page Canvas */
+  --background: oklch(0.975 0.012 92);
+  --foreground: oklch(0.22 0.035 155);
+
+  /* Elevated Crisp Cream/White Cards & Popovers */
+  --card: oklch(0.992 0.008 92);
+  --card-foreground: oklch(0.22 0.035 155);
+  --popover: oklch(0.992 0.008 92);
+  --popover-foreground: oklch(0.22 0.035 155);
+
+  /* Deep Forest Green Primary Buttons & Active States */
+  --primary: oklch(0.32 0.075 158);
+  --primary-foreground: oklch(0.98 0.012 95);
+
+  /* Soft Sage-Green Surface (Footer Card, Pills, Subtle Sections) */
+  --secondary: oklch(0.915 0.028 145);
+  --secondary-foreground: oklch(0.24 0.045 155);
+
+  /* Vibrant Lime-Yellow Brand Badge & Hero CTA Accent */
+  --accent: oklch(0.89 0.175 112);
+  --accent-foreground: oklch(0.23 0.055 158);
+
+  /* Muted Text & Subtle Backgrounds */
+  --muted: oklch(0.935 0.018 110);
+  --muted-foreground: oklch(0.46 0.03 150);
+
+  /* Borders, Inputs & Focus Rings */
+  --border: oklch(0.86 0.025 140);
+  --input: oklch(0.86 0.025 140);
+  --ring: oklch(0.38 0.08 158);
+
+  /* Destructive / Logout / Cancel Actions */
+  --destructive: oklch(0.577 0.245 27.325);
+  --destructive-foreground: oklch(0.98 0.01 90);
+
+  --radius: 0.75rem;
+
+  /* Charts */
+  --chart-1: oklch(0.32 0.075 158);
+  --chart-2: oklch(0.84 0.16 112);
+  --chart-3: oklch(0.55 0.09 150);
+  --chart-4: oklch(0.72 0.12 95);
+  --chart-5: oklch(0.42 0.06 165);
+
+  /* Dashboard Sidebar */
+  --sidebar: oklch(0.955 0.018 115);
+  --sidebar-foreground: oklch(0.22 0.035 155);
+  --sidebar-primary: oklch(0.32 0.075 158);
+  --sidebar-primary-foreground: oklch(0.98 0.012 95);
+  --sidebar-accent: oklch(0.89 0.175 112);
+  --sidebar-accent-foreground: oklch(0.23 0.055 158);
+  --sidebar-border: oklch(0.86 0.025 140);
+  --sidebar-ring: oklch(0.38 0.08 158);
+}
+
+.dark {
+  /* Deep Organic Charcoal-Green Page Canvas */
+  --background: oklch(0.17 0.022 158);
+  --foreground: oklch(0.96 0.012 95);
+
+  /* Elevated Dark Forest Cards & Popovers */
+  --card: oklch(0.215 0.028 158);
+  --card-foreground: oklch(0.96 0.012 95);
+  --popover: oklch(0.215 0.028 158);
+  --popover-foreground: oklch(0.96 0.012 95);
+
+  /* Forest Green Primary Controls */
+  --primary: oklch(0.45 0.105 156);
+  --primary-foreground: oklch(0.98 0.01 95);
+
+  /* Dark Sage Secondary Surfaces */
+  --secondary: oklch(0.265 0.035 156);
+  --secondary-foreground: oklch(0.95 0.015 95);
+
+  /* Vibrant Lime-Yellow Brand Badge & CTA Accent */
+  --accent: oklch(0.87 0.175 112);
+  --accent-foreground: oklch(0.2 0.045 158);
+
+  /* Muted Dark Surfaces & Subtext */
+  --muted: oklch(0.255 0.028 156);
+  --muted-foreground: oklch(0.74 0.022 120);
+
+  /* Subtle Dark Borders & Rings */
+  --border: oklch(0.32 0.032 156);
+  --input: oklch(0.32 0.032 156);
+  --ring: oklch(0.87 0.175 112);
+
+  /* Destructive Actions */
+  --destructive: oklch(0.68 0.19 24);
+  --destructive-foreground: oklch(0.98 0.01 90);
+
+  /* Charts */
+  --chart-1: oklch(0.87 0.175 112);
+  --chart-2: oklch(0.52 0.11 156);
+  --chart-3: oklch(0.68 0.12 135);
+  --chart-4: oklch(0.75 0.13 95);
+  --chart-5: oklch(0.45 0.08 165);
+
+  /* Dashboard Sidebar */
+  --sidebar: oklch(0.195 0.025 158);
+  --sidebar-foreground: oklch(0.96 0.012 95);
+  --sidebar-primary: oklch(0.45 0.105 156);
+  --sidebar-primary-foreground: oklch(0.98 0.01 95);
+  --sidebar-accent: oklch(0.87 0.175 112);
+  --sidebar-accent-foreground: oklch(0.2 0.045 158);
+  --sidebar-border: oklch(0.32 0.032 156);
+  --sidebar-ring: oklch(0.87 0.175 112);
+}
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-sans, "Plus Jakarta Sans", sans-serif);
+  --color-card: var(--card);
+  --color-card-foreground: var(--card-foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-secondary: var(--secondary);
+  --color-secondary-foreground: var(--secondary-foreground);
+  --color-accent: var(--accent);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --font-sans: var(--font-sans);
+  --font-heading: var(--font-sans);
   --font-mono: var(--font-geist-mono);
-  --font-heading: var(--font-sans, "Plus Jakarta Sans", sans-serif);
-  --font-serif: var(--font-serif, Georgia, serif);
-
-  /* Custom section background colors */
-  --color-sage: var(--sage);
-  --color-sage-foreground: var(--sage-foreground);
-  --color-sand: var(--sand);
-  --color-sand-foreground: var(--sand-foreground);
-
   --color-sidebar-ring: var(--sidebar-ring);
   --color-sidebar-border: var(--sidebar-border);
   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
@@ -26,31 +141,15 @@
   --color-sidebar-primary: var(--sidebar-primary);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar: var(--sidebar);
-
   --color-chart-5: var(--chart-5);
   --color-chart-4: var(--chart-4);
   --color-chart-3: var(--chart-3);
   --color-chart-2: var(--chart-2);
   --color-chart-1: var(--chart-1);
-
   --color-ring: var(--ring);
   --color-input: var(--input);
-  --color-border: var(--border);
-  --color-destructive: var(--destructive);
-  --color-success: var(--success);
-  --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
-  --color-muted-foreground: var(--muted-foreground);
-  --color-muted: var(--muted);
-  --color-secondary-foreground: var(--secondary-foreground);
-  --color-secondary: var(--secondary);
-  --color-primary-foreground: var(--primary-foreground);
-  --color-primary: var(--primary);
   --color-popover-foreground: var(--popover-foreground);
   --color-popover: var(--popover);
-  --color-card-foreground: var(--card-foreground);
-  --color-card: var(--card);
-
   --radius-sm: calc(var(--radius) * 0.6);
   --radius-md: calc(var(--radius) * 0.8);
   --radius-lg: var(--radius);
@@ -60,117 +159,8 @@
   --radius-4xl: calc(var(--radius) * 2.6);
 }
 
-:root {
-  /* Soft cream background (#F4F4EB) & Charcoal-olive text (#19211B) */
-  --background: oklch(0.963 0.011 106.5);
-  --foreground: oklch(0.225 0.018 155);
-
-  --card: oklch(0.99 0.004 106.5);
-  --card-foreground: oklch(0.225 0.018 155);
-
-  --popover: oklch(0.99 0.004 106.5);
-  --popover-foreground: oklch(0.225 0.018 155);
-
-  /* Deep forest green primary button (#064335) & Lime text (#DEFA48) */
-  --primary: oklch(0.355 0.078 168.5);
-  --primary-foreground: oklch(0.928 0.195 113.5);
-
-  /* Soft sage green secondary surface (#DCE8DD) */
-  --secondary: oklch(0.915 0.019 145);
-  --secondary-foreground: oklch(0.225 0.018 155);
-
-  /* Muted background and subtitle text */
-  --muted: oklch(0.935 0.012 106.5);
-  --muted-foreground: oklch(0.46 0.015 150);
-
-  /* Signature bright lime accent (#DEFA48) & Deep forest green text */
-  --accent: oklch(0.928 0.195 113.5);
-  --accent-foreground: oklch(0.32 0.075 168.5);
-
-  /* Custom section colors */
-  --sage: oklch(0.915 0.019 145);
-  --sage-foreground: oklch(0.225 0.018 155);
-  --sand: oklch(0.895 0.021 75);
-  --sand-foreground: oklch(0.225 0.018 155);
-
-  --destructive: oklch(0.58 0.21 25);
-  --success: oklch(0.55 0.15 155);
-
-  /* Subtle borders and input outlines */
-  --border: oklch(0.86 0.015 115);
-  --input: oklch(0.45 0.02 150);
-  --ring: oklch(0.355 0.078 168.5);
-
-  /* Organic green and lime chart color palette */
-  --chart-1: oklch(0.355 0.078 168.5);
-  --chart-2: oklch(0.928 0.195 113.5);
-  --chart-3: oklch(0.62 0.11 155);
-  --chart-4: oklch(0.78 0.08 135);
-  --chart-5: oklch(0.88 0.03 95);
-
-  /* Large, smoothly rounded corners */
-  --radius: 1.25rem;
-
-  --sidebar: oklch(0.955 0.012 106.5);
-  --sidebar-foreground: oklch(0.225 0.018 155);
-  --sidebar-primary: oklch(0.355 0.078 168.5);
-  --sidebar-primary-foreground: oklch(0.928 0.195 113.5);
-  --sidebar-accent: oklch(0.928 0.195 113.5);
-  --sidebar-accent-foreground: oklch(0.32 0.075 168.5);
-  --sidebar-border: oklch(0.86 0.015 115);
-  --sidebar-ring: oklch(0.355 0.078 168.5);
-}
-
-.dark {
-  /* Deep forest-charcoal background for dark mode */
-  --background: oklch(0.165 0.018 165);
-  --foreground: oklch(0.963 0.011 106.5);
-
-  --card: oklch(0.21 0.022 165);
-  --card-foreground: oklch(0.963 0.011 106.5);
-
-  --popover: oklch(0.21 0.022 165);
-  --popover-foreground: oklch(0.963 0.011 106.5);
-
-  /* Lime primary buttons with deep forest green text in dark mode */
-  --primary: oklch(0.928 0.195 113.5);
-  --primary-foreground: oklch(0.24 0.055 168.5);
-
-  --secondary: oklch(0.26 0.028 160);
-  --secondary-foreground: oklch(0.963 0.011 106.5);
-
-  --muted: oklch(0.25 0.022 165);
-  --muted-foreground: oklch(0.74 0.015 120);
-
-  --accent: oklch(0.90 0.195 113.5);
-  --accent-foreground: oklch(0.24 0.055 168.5);
-
-  --sage: oklch(0.24 0.032 155);
-  --sage-foreground: oklch(0.95 0.012 110);
-  --sand: oklch(0.27 0.025 75);
-  --sand-foreground: oklch(0.95 0.012 95);
-
-  --destructive: oklch(0.65 0.19 25);
-  --success: oklch(0.68 0.16 155);
-
-  --border: oklch(1 0 0 / 12%);
-  --input: oklch(1 0 0 / 18%);
-  --ring: oklch(0.928 0.195 113.5);
-
-  --chart-1: oklch(0.928 0.195 113.5);
-  --chart-2: oklch(0.55 0.12 165);
-  --chart-3: oklch(0.72 0.14 135);
-  --chart-4: oklch(0.45 0.08 168);
-  --chart-5: oklch(0.32 0.04 160);
-
-  --sidebar: oklch(0.185 0.02 165);
-  --sidebar-foreground: oklch(0.963 0.011 106.5);
-  --sidebar-primary: oklch(0.928 0.195 113.5);
-  --sidebar-primary-foreground: oklch(0.24 0.055 168.5);
-  --sidebar-accent: oklch(0.26 0.028 160);
-  --sidebar-accent-foreground: oklch(0.963 0.011 106.5);
-  --sidebar-border: oklch(1 0 0 / 12%);
-  --sidebar-ring: oklch(0.928 0.195 113.5);
+body {
+  font-family: var(--font-sans), ui-sans-serif, system-ui, sans-serif;
 }
 
 @layer base {
@@ -178,12 +168,9 @@
     @apply border-border outline-ring/50;
   }
   body {
-    @apply antialiased selection:bg-accent selection:text-accent-foreground bg-background text-foreground;
+    @apply bg-background text-foreground antialiased selection:bg-accent selection:text-accent-foreground;
   }
   html {
-    @apply scroll-smooth font-sans;
-  }
-  h1, h2, h3, h4 {
-    @apply font-heading tracking-tight;
+    @apply font-sans scroll-smooth;
   }
 }

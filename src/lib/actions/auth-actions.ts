@@ -7,7 +7,8 @@ interface SignUpProps {
   name: string;
   email: string;
   password: string;
-  image?: string; // image is optional
+  image?: string; // ImgBB URL uploaded via the Express server (optional)
+  role?: "user" | "vendor"; // default "user"; "admin" is never allowed here
 }
 
 interface SignInProps {
@@ -15,28 +16,45 @@ interface SignInProps {
   password: string;
 }
 
-export const signUp = async ({ name, email, password, image }: SignUpProps) => {
+export const signUp = async ({
+  name,
+  email,
+  password,
+  image,
+  role,
+}: SignUpProps) => {
   try {
+    // Server-side role sanitization: only vendor/user, never admin/premium.
+    const safeRole = role === "vendor" ? "vendor" : "user";
+
     const response = await auth.api.signUpEmail({
       body: {
         name,
         email,
         password,
         image,
+        role: safeRole,
         callbackURL: "/",
       },
 
       headers: await headers(),
     });
 
+    const user = response.user as typeof response.user & {
+      role?: string;
+      premium?: boolean;
+    };
+
     return {
       success: true,
       message: "Account successfully created.",
       user: {
-        id: response.user.id,
-        name: response.user.name,
-        email: response.user.email,
-        image: response.user.image ?? null,
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image ?? null,
+        role: user.role ?? safeRole,
+        premium: user.premium ?? false,
       },
     };
   } catch (err) {
@@ -63,14 +81,21 @@ export const signIn = async ({ email, password }: SignInProps) => {
       headers: await headers(),
     });
 
+    const user = response.user as typeof response.user & {
+      role?: string;
+      premium?: boolean;
+    };
+
     return {
       success: true,
       message: "You have successfully signed in.",
       user: {
-        id: response.user.id,
-        name: response.user.name,
-        email: response.user.email,
-        image: response.user.image ?? null,
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image ?? null,
+        role: user.role ?? "user",
+        premium: user.premium ?? false,
       },
     };
   } catch (err) {
@@ -142,7 +167,13 @@ export const signOut = async () => {
   }
 };
 
-export const updateUser = async ({ name }: { name: string }) => {
+export const updateUser = async ({
+  name,
+  image,
+}: {
+  name?: string;
+  image?: string;
+}) => {
   try {
     // first check if the user is logged-in or not
     const session = await auth.api.getSession({
@@ -157,29 +188,44 @@ export const updateUser = async ({ name }: { name: string }) => {
       };
     }
 
-    // cut the remaining trailing spaces in the name
-    const trimmedName = name.trim();
+    const body: { name?: string; image?: string } = {};
 
-    // if name is empty send a message to the user : not to keep the name as empty
-    if (!trimmedName) {
-      return {
-        success: false,
-        message: "Name can not be empty. ",
-      };
+    if (name !== undefined) {
+      // cut the remaining trailing spaces in the name
+      const trimmedName = name.trim();
+
+      // if name is empty send a message to the user : not to keep the name as empty
+      if (!trimmedName) {
+        return {
+          success: false,
+          message: "Name can not be empty. ",
+        };
+      }
+
+      // if name is greater than 55 characters
+      if (trimmedName.length > 55) {
+        return {
+          success: false,
+          message: "Name must be 55 characters or less.",
+        };
+      }
+
+      body.name = trimmedName;
     }
 
-    // if name is greater than 100 characters
-    if (trimmedName.length > 55) {
-      return {
-        success: false,
-        message: "Name must be 55 characters or less.",
-      };
+    if (image !== undefined) {
+      if (!/^https?:\/\//.test(image)) {
+        return { success: false, message: "Invalid image URL." };
+      }
+      body.image = image;
+    }
+
+    if (!body.name && !body.image) {
+      return { success: false, message: "Nothing to update." };
     }
 
     await auth.api.updateUser({
-      body: {
-        name: trimmedName,
-      },
+      body,
 
       headers: await headers(),
     });
@@ -194,6 +240,49 @@ export const updateUser = async ({ name }: { name: string }) => {
     return {
       success: false,
       message: "Failed to update profile.",
+    };
+  }
+};
+
+/** Current session user for Server Components / protected pages. */
+export const getCurrentUser = async () => {
+  try {
+    const session = await auth.api.getSession({
+      headers: await headers(),
+    });
+
+    if (!session?.user) {
+      return {
+        success: false,
+        user: null,
+        message: "No active session found.",
+      };
+    }
+
+    const user = session.user as typeof session.user & {
+      role?: string;
+      premium?: boolean;
+    };
+
+    return {
+      success: true,
+      message: "Session found.",
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        image: user.image ?? null,
+        role: user.role ?? "user",
+        premium: user.premium ?? false,
+      },
+    };
+  } catch (err) {
+    console.error("Get current user error:", err);
+
+    return {
+      success: false,
+      user: null,
+      message: "Failed to fetch the current user.",
     };
   }
 };
