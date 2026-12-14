@@ -5,22 +5,29 @@ import { jwt } from "better-auth/plugins";
 import { MongoClient } from "mongodb";
 
 // Global cached MongoClient singleton — survives dev HMR / serverless warm
-// invocations and prevents MongoTopologyClosedError. Never close per-request.
+// invocations. NEVER connect eagerly at module load or cache a connect()
+// promise: on Vercel the instance freezes/thaws and a promise created during
+// one invocation (or a rejected connect) poisons every later operation with
+// "Topology is closed". Instead: create ONE client, let the driver connect
+// lazily on first operation, and never call client.close().
 const mongoURI = process.env.MONGO_URI;
 if (!mongoURI) {
   throw new Error("Unable to connect database");
 }
 
-type MongoCache = { client: MongoClient; promise: Promise<MongoClient> };
 const globalForMongo = globalThis as typeof globalThis & {
-  __pizzaHubMongoClient?: MongoCache;
+  __pizzaHubMongoClient?: MongoClient;
 };
 
 if (!globalForMongo.__pizzaHubMongoClient) {
-  const client = new MongoClient(mongoURI);
-  globalForMongo.__pizzaHubMongoClient = { client, promise: client.connect() };
+  globalForMongo.__pizzaHubMongoClient = new MongoClient(mongoURI, {
+    serverSelectionTimeoutMS: 5000,
+    connectTimeoutMS: 5000,
+    maxPoolSize: 10,
+    minPoolSize: 0,
+  });
 }
-const { client, promise: clientPromise } = globalForMongo.__pizzaHubMongoClient;
+const client = globalForMongo.__pizzaHubMongoClient;
 const db = client.db(process.env.DB_NAME || "pizzahub");
 
 const githubClientId = process.env.GITHUB_CLIENT_ID;
@@ -112,7 +119,3 @@ export const auth = betterAuth({
   // collection) so Express can verify Bearer JWTs with jose. nextCookies() must stay last.
   plugins: [jwt(), nextCookies()],
 });
-
-// Observe the cached connection promise so a connect failure is not an
-// unhandled rejection; real failures surface on the first adapter query.
-void clientPromise.catch(() => undefined);
