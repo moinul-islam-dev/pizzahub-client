@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Suspense } from "react";
 import { NavbarClient, type NavbarUser } from "./NavbarClient";
 import { NavbarWrapper } from "./NavbarWrapper";
 
@@ -28,8 +29,18 @@ export default function Navbar({
           </span>
         </Link>
 
-        {/* Client-side auth links, theme toggle, profile dropdown & mobile drawer */}
-        <NavbarClient initialUser={initialUser} />
+        {/* Client-side auth links, theme toggle, profile dropdown & mobile drawer
+            (Suspense: NavbarClient uses usePathname/useSession runtime hooks) */}
+        <Suspense
+          fallback={
+            <span className="flex items-center gap-3" aria-hidden="true">
+              <span className="h-10 w-20 rounded-full bg-muted" />
+              <span className="h-10 w-24 rounded-full bg-muted" />
+            </span>
+          }
+        >
+          <NavbarClient initialUser={initialUser} />
+        </Suspense>
       </div>
     </NavbarWrapper>
   );

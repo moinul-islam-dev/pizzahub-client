@@ -9,8 +9,7 @@ interface LoginPageProps {
 
 async function LoginInner({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const redirectTo =
-    params.next && params.next.startsWith("/") ? params.next : "/dashboard";
+  const redirectTo = params.next?.startsWith("/") ? params.next : "/dashboard";
 
   // যদি ইউজার আগে থেকেই লগইন করা থাকে, তবে সরাসরি ড্যাশবোর্ড/টার্গেট পেজে পাঠিয়ে দেবে
   const session = await getCurrentUser();

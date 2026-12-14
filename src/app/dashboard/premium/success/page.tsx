@@ -1,9 +1,10 @@
 "use client";
 import Link from "next/link";
-import { useSearchParams } from "next/navigation";
+import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
 import { api } from "@/lib/api";
+import { refreshSession } from "@/lib/auth-client";
 
 function Inner() {
   const params = useSearchParams();
@@ -12,6 +13,7 @@ function Inner() {
     "verifying",
   );
   const [msg, setMsg] = useState("");
+  const router = useRouter();
 
   const verify = useCallback(async () => {
     if (!sessionId) {
@@ -29,6 +31,8 @@ function Inner() {
         },
       );
       if (r.verified && r.premium) {
+        await refreshSession();
+        router.refresh();
         setState("done");
         toast.success("Premium activated!");
       } else {
@@ -39,7 +43,7 @@ function Inner() {
       setState("failed");
       setMsg(e instanceof Error ? e.message : "Verification failed");
     }
-  }, [sessionId]);
+  }, [sessionId, router]);
 
   useEffect(() => {
     verify();

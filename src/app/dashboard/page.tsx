@@ -7,7 +7,6 @@ import {
   Delete01Icon,
   Edit01Icon,
   Logout01Icon,
-  Menu01Icon,
   PackageIcon,
   PlusSignIcon,
   Settings01Icon,
@@ -16,12 +15,13 @@ import {
   Store01Icon,
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
+import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import toast from "react-hot-toast";
-import { Avatar } from "@/components/Navbar";
-import ThemeToggle from "@/components/ThemeToggle";
+import { Avatar } from "@/components/navbar/Navbar";
+import { signOut } from "@/lib/actions/auth-actions";
 import {
   API_URL,
   ApiError,
@@ -33,7 +33,8 @@ import {
   type Pizza,
   type SessionUser,
 } from "@/lib/api";
-import { signOut, useSession } from "@/lib/auth-client";
+import { refreshSession, useSession } from "@/lib/auth-client";
+import { getTokenFromClient } from "@/lib/getTokenFromClient";
 
 type Role = "user" | "vendor" | "admin";
 interface AdminUser {
@@ -111,6 +112,7 @@ const badge = (s: string) =>
     cancelled: "bg-red-100 text-red-800 dark:bg-red-900/40 dark:text-red-200",
     paid: "bg-emerald-100 text-emerald-800 dark:bg-emerald-900/40 dark:text-emerald-200",
   })[s] || "bg-secondary text-secondary-foreground";
+
 const StatusBadge = ({ s }: { s: string }) => (
   <span
     className={`rounded-full px-3 py-1 text-xs font-bold capitalize ${badge(s)}`}
@@ -118,6 +120,7 @@ const StatusBadge = ({ s }: { s: string }) => (
     {s}
   </span>
 );
+
 const Card = ({
   title,
   value,
@@ -133,11 +136,13 @@ const Card = ({
     {sub && <p className="mt-1 text-xs text-muted-foreground">{sub}</p>}
   </div>
 );
+
 const Empty = ({ text }: { text: string }) => (
   <div className="rounded-[1.75rem] border border-border/60 bg-card p-8 text-center text-muted-foreground">
     {text}
   </div>
 );
+
 const inputCls =
   "w-full rounded-full border border-border/60 bg-background px-4 py-3 text-sm outline-none focus:border-primary";
 const btnPrimary =
@@ -151,7 +156,8 @@ function OrderRow({ o, actions }: { o: Order; actions?: React.ReactNode }) {
       <td className="py-3 pr-3">
         <span className="flex items-center gap-3">
           {o.pizzaImage && (
-            /* eslint-disable-next-line @next/next/no-img-element */ <img
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
               src={o.pizzaImage}
               alt=""
               className="h-11 w-11 rounded-2xl object-cover"
@@ -185,6 +191,7 @@ function OrderRow({ o, actions }: { o: Order; actions?: React.ReactNode }) {
     </tr>
   );
 }
+
 const OrderTable = ({
   orders,
   renderActions,
@@ -235,10 +242,11 @@ function PizzaForm({
     try {
       const form = new FormData();
       form.append("image", file);
+      const token = await getTokenFromClient();
       const res = await fetch(`${API_URL}/api/upload/image`, {
         method: "POST",
         body: form,
-        credentials: "include",
+        headers: token ? { Authorization: `Bearer ${token}` } : {},
       });
       const d = await res.json().catch(() => ({}));
       if (!res.ok) throw new Error(d?.error || "Upload failed");
@@ -362,14 +370,15 @@ function PizzaForm({
             {uploading ? "Uploading…" : "Upload image"}
             <input
               type="file"
-              accept="image/*"
+              accept="image/jpeg,image/png,image/webp,image/gif"
               className="hidden"
               onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])}
             />
           </label>
         </div>
         {imageUrl && (
-          /* eslint-disable-next-line @next/next/no-img-element */ <img
+          /* eslint-disable-next-line @next/next/no-img-element */
+          <img
             src={imageUrl}
             alt=""
             className="mt-3 aspect-[16/8] w-full rounded-3xl object-cover"
@@ -401,7 +410,6 @@ export default function DashboardPage() {
   const me = data?.user as unknown as SessionUser | undefined;
   const role: Role = (me?.role as Role) || "user";
   const [view, setView] = useState("overview");
-  const [mobileOpen, setMobileOpen] = useState(false);
 
   useEffect(() => {
     const v = new URLSearchParams(window.location.search).get("view");
@@ -413,7 +421,6 @@ export default function DashboardPage() {
 
   const go = (k: string) => {
     setView(k);
-    setMobileOpen(false);
     window.history.replaceState(null, "", `/dashboard?view=${k}`);
   };
 
@@ -486,6 +493,7 @@ export default function DashboardPage() {
 
   const logout = async () => {
     await signOut();
+    await refreshSession();
     router.push("/");
     router.refresh();
   };
@@ -546,104 +554,101 @@ export default function DashboardPage() {
     }
   };
 
-  const sidebar = (
-    <div className="flex h-full flex-col">
-      <nav className="flex flex-col gap-1 p-3">
-        {NAV[role].map((n) => (
-          <button
-            type="button"
-            key={n.key}
-            onClick={() => go(n.key)}
-            className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm font-bold transition ${view === n.key ? "bg-accent text-accent-foreground shadow-sm" : "text-secondary-foreground hover:bg-secondary"}`}
-          >
-            <HugeiconsIcon icon={n.icon} size={18} /> {n.label}
-            {n.key === "admin-approvals" && stats.pendingPizzas > 0 && (
-              <span className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs text-destructive-foreground">
-                {stats.pendingPizzas}
-              </span>
-            )}
-          </button>
-        ))}
-      </nav>
-      <div className="mt-auto p-3">
-        <div className="rounded-3xl bg-secondary p-4">
-          <div className="flex items-center gap-3">
-            <Avatar src={me.image} name={me.name || me.email} />
-            <div className="min-w-0">
-              <p className="truncate text-sm font-bold">
-                {me.name || me.email}
-              </p>
-              <p className="text-xs capitalize text-muted-foreground">
-                {role}
-                {role === "vendor"
-                  ? me.premium
-                    ? " · Premium ✓"
-                    : " · Free plan"
-                  : ""}
-              </p>
-            </div>
-          </div>
-          <button
-            type="button"
-            onClick={logout}
-            className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-bold text-destructive transition hover:opacity-80"
-          >
-            <HugeiconsIcon icon={Logout01Icon} size={16} /> Logout
-          </button>
-        </div>
-      </div>
-    </div>
-  );
-
   return (
     <div className="mx-auto flex w-full max-w-7xl gap-0 px-4 py-6 sm:px-6">
+      {/* Desktop Sidebar */}
       <aside className="sticky top-28 hidden h-[calc(100vh-9rem)] w-72 shrink-0 overflow-y-auto rounded-[2rem] border border-border/60 bg-card lg:block">
-        {sidebar}
-      </aside>
-      {mobileOpen && (
-        <div className="fixed inset-0 z-50 lg:hidden">
-          <div
-            className="absolute inset-0 bg-black/50"
-            onClick={() => setMobileOpen(false)}
-          />
-          <div className="absolute inset-y-0 left-0 w-80 max-w-[85vw] overflow-y-auto bg-card shadow-xl">
-            {sidebar}
+        <div className="flex h-full flex-col">
+          <nav className="flex flex-col gap-1 p-3">
+            {NAV[role].map((n) => (
+              <button
+                type="button"
+                key={n.key}
+                onClick={() => go(n.key)}
+                className={`flex items-center gap-3 rounded-full px-4 py-2.5 text-left text-sm font-bold transition ${view === n.key ? "bg-accent text-accent-foreground shadow-sm" : "text-secondary-foreground hover:bg-secondary"}`}
+              >
+                <HugeiconsIcon icon={n.icon} size={18} /> {n.label}
+                {n.key === "admin-approvals" && stats.pendingPizzas > 0 && (
+                  <span className="ml-auto rounded-full bg-destructive px-2 py-0.5 text-xs text-destructive-foreground">
+                    {stats.pendingPizzas}
+                  </span>
+                )}
+              </button>
+            ))}
+          </nav>
+          <div className="mt-auto p-3">
+            <div className="rounded-3xl bg-secondary p-4">
+              <div className="flex items-center gap-3">
+                <Avatar src={me.image} name={me.name || me.email} />
+                <div className="min-w-0">
+                  <p className="truncate text-sm font-bold">
+                    {me.name || me.email}
+                  </p>
+                  <p className="text-xs capitalize text-muted-foreground">
+                    {role}
+                    {role === "vendor"
+                      ? me.premium
+                        ? " · Premium ✓"
+                        : " · Free plan"
+                      : ""}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={logout}
+                className="mt-3 flex w-full items-center justify-center gap-2 rounded-full bg-card px-4 py-2.5 text-sm font-bold text-destructive transition hover:opacity-80"
+              >
+                <HugeiconsIcon icon={Logout01Icon} size={16} /> Logout
+              </button>
+            </div>
           </div>
         </div>
-      )}
+      </aside>
 
       <section className="min-w-0 flex-1 lg:px-6">
-        <div className="flex items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+        {/* Clean Header (No duplicate hamburger, theme toggle, or profile avatar) */}
+        <div>
+          <h1 className="font-heading text-2xl font-extrabold capitalize sm:text-3xl">
+            {NAV[role].find((n) => n.key === view)?.label || "Dashboard"}
+          </h1>
+          <p className="mt-1 text-sm text-muted-foreground">
+            {me.name || me.email} · <span className="capitalize">{role}</span>
+            {role === "vendor" && (
+              <>
+                {" "}
+                · Premium:{" "}
+                <b className={me.premium ? "text-primary" : ""}>
+                  {me.premium ? "Active" : "Not active"}
+                </b>
+              </>
+            )}
+          </p>
+        </div>
+
+        {/* Mobile/Tablet Horizontal View Tabs (Replaces extra hamburger drawer) */}
+        <div className="mt-4 flex gap-2 overflow-x-auto pb-2 lg:hidden">
+          {NAV[role].map((n) => (
             <button
               type="button"
-              className="grid h-10 w-10 place-items-center rounded-full bg-secondary lg:hidden"
-              onClick={() => setMobileOpen(true)}
-              aria-label="Open dashboard menu"
+              key={n.key}
+              onClick={() => go(n.key)}
+              className={`flex shrink-0 items-center gap-2 rounded-full px-4 py-2 text-xs font-bold transition ${
+                view === n.key
+                  ? "bg-accent text-accent-foreground shadow-sm"
+                  : "bg-secondary text-secondary-foreground hover:opacity-80"
+              }`}
             >
-              <HugeiconsIcon icon={Menu01Icon} size={18} />
+              <HugeiconsIcon icon={n.icon} size={15} />
+              {n.label}
+              {n.key === "admin-approvals" && stats.pendingPizzas > 0 && (
+                <span className="rounded-full bg-destructive px-1.5 py-0.5 text-[10px] text-destructive-foreground">
+                  {stats.pendingPizzas}
+                </span>
+              )}
             </button>
-            <h1 className="font-heading text-2xl font-extrabold capitalize sm:text-3xl">
-              {NAV[role].find((n) => n.key === view)?.label || "Dashboard"}
-            </h1>
-          </div>
-          <span className="flex items-center gap-2">
-            <ThemeToggle />
-            <Avatar src={me.image} name={me.name || me.email} />
-          </span>
+          ))}
         </div>
-        <p className="mt-1 text-sm text-muted-foreground">
-          {me.name || me.email} · <span className="capitalize">{role}</span>
-          {role === "vendor" && (
-            <>
-              {" "}
-              · Premium:{" "}
-              <b className={me.premium ? "text-primary" : ""}>
-                {me.premium ? "Active" : "Not active"}
-              </b>
-            </>
-          )}
-        </p>
 
         <div className="mt-7 space-y-6 pb-16">
           {view === "overview" && role === "user" && (
@@ -777,9 +782,12 @@ export default function DashboardPage() {
                       className="rounded-[1.75rem] border border-border/60 bg-card p-3"
                     >
                       {p.image && (
-                        /* eslint-disable-next-line @next/next/no-img-element */ <img
+                        /* eslint-disable-next-line @next/next/no-img-element */
+                        <Image
                           src={p.image}
-                          alt=""
+                          alt={p.name || "Pizza image"}
+                          width={800}
+                          height={450}
                           className="aspect-[16/9] w-full rounded-2xl object-cover"
                         />
                       )}
@@ -1009,6 +1017,7 @@ export default function DashboardPage() {
             <ProfileSettings
               me={me}
               onSaved={async () => {
+                await refreshSession();
                 await refetch();
               }}
             />
@@ -1079,7 +1088,8 @@ function PizzaAdminList({
           className="rounded-[1.75rem] border border-border/60 bg-card p-3"
         >
           {p.image && (
-            /* eslint-disable-next-line @next/next/no-img-element */ <img
+            /* eslint-disable-next-line @next/next/no-img-element */
+            <img
               src={p.image}
               alt=""
               className="aspect-[16/9] w-full rounded-2xl object-cover"
@@ -1230,7 +1240,7 @@ function AdminUsersTable({ roleFilter }: { roleFilter?: string }) {
             {page}/{pages}
           </span>
           <button
-            type="submit"
+            type="button"
             disabled={page >= pages}
             onClick={() => setPage(page + 1)}
             className={`${btnGhost} disabled:opacity-40`}
@@ -1378,10 +1388,11 @@ function ProfileSettings({
       if (file) {
         const form = new FormData();
         form.append("image", file);
+        const token = await getTokenFromClient();
         const res = await fetch(`${API_URL}/api/upload/image`, {
           method: "POST",
           body: form,
-          credentials: "include",
+          headers: token ? { Authorization: `Bearer ${token}` } : {},
         });
         const d = await res.json().catch(() => ({}));
         if (!res.ok) throw new Error(d?.error || "Upload failed");
@@ -1412,7 +1423,7 @@ function ProfileSettings({
           Change photo
           <input
             type="file"
-            accept="image/*"
+            accept="image/jpeg,image/png,image/webp,image/gif"
             className="hidden"
             onChange={(e) => {
               const f = e.target.files?.[0];
