@@ -5,6 +5,7 @@ import {
 } from "@hugeicons/core-free-icons";
 import { HugeiconsIcon } from "@hugeicons/react";
 import Link from "next/link";
+import { Logo } from "@/components/Logo";
 
 export default function Footer() {
   return (
@@ -22,14 +23,9 @@ export default function Footer() {
           </Link>
         </div>
         <div className="grid gap-8 px-6 py-10 sm:grid-cols-2 lg:grid-cols-4 lg:px-8">
-          <div>
-            <span className="grid h-20 w-20 place-items-center rounded-full bg-accent text-center font-heading text-sm font-extrabold leading-tight text-accent-foreground shadow">
-              PizzaHub
-              <span className="block text-[8px] font-semibold">
-                hot &amp; fresh slice
-              </span>
-            </span>
-            <p className="mt-4 text-sm text-muted-foreground">
+          <div className="flex flex-col items-start gap-3">
+            <Logo />
+            <p className="text-sm text-muted-foreground">
               Handcrafted, wood-fired pizzas from trusted local pizzerias —
               baked to order and delivered hot.
             </p>

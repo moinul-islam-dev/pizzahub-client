@@ -6,7 +6,7 @@ export function NavbarWrapper({ children }: { children: ReactNode }) {
   const [scrolled, setScrolled] = useState(false);
 
   useEffect(() => {
-    const onScroll = () => setScrolled(window.scrollY > 60);
+    const onScroll = () => setScrolled(window.scrollY > 24);
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
     return () => window.removeEventListener("scroll", onScroll);
@@ -15,10 +15,10 @@ export function NavbarWrapper({ children }: { children: ReactNode }) {
   return (
     <header
       data-scrolled={scrolled}
-      className={`group sticky top-0 z-40 transition-all duration-500 ease-in-out ${
+      className={`group sticky top-0 z-40 w-full border-b transition-all duration-300 ${
         scrolled
-          ? "bg-background/85 shadow-xs backdrop-blur-md"
-          : "bg-background"
+          ? "border-border/60 bg-background/85 shadow-xs backdrop-blur-md"
+          : "border-transparent bg-background"
       }`}
     >
       {children}

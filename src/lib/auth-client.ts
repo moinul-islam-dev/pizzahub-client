@@ -12,8 +12,19 @@ export const authClient = createAuthClient({
 
 export const { useSession } = authClient;
 
-/** Re-read the session without cache so Navbar/Dashboard reflect Server Action results immediately. */
+/**
+ * Invalidate the cached session atom so every mounted useSession() refetches.
+ * NOTE: a standalone authClient.getSession() call does NOT update the atom
+ * (and a pre-login null result is cached as "fresh" for a dedupe window,
+ * which otherwise leaves /dashboard spinning after login). Notifying
+ * $sessionSignal resets freshness and triggers a real refetch everywhere.
+ */
 export async function refreshSession() {
+  try {
+    authClient.$store.notify("$sessionSignal");
+  } catch {
+    // $store unavailable (SSR) — fall through to the plain fetch below.
+  }
   try {
     await authClient.getSession({
       fetchOptions: { cache: "no-store" },

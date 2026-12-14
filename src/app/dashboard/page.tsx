@@ -18,7 +18,7 @@ import { HugeiconsIcon } from "@hugeicons/react";
 import Image from "next/image";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import toast from "react-hot-toast";
 import { Avatar } from "@/components/navbar/Navbar";
 import { signOut } from "@/lib/actions/auth-actions";
@@ -157,9 +157,11 @@ function OrderRow({ o, actions }: { o: Order; actions?: React.ReactNode }) {
         <span className="flex items-center gap-3">
           {o.pizzaImage && (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img
+            <Image
               src={o.pizzaImage}
-              alt=""
+              alt={o.pizzaName || ""}
+              width={44}
+              height={44}
               className="h-11 w-11 rounded-2xl object-cover"
             />
           )}
@@ -388,9 +390,11 @@ function PizzaForm({
         </div>
         {imageUrl && (
           /* eslint-disable-next-line @next/next/no-img-element */
-          <img
+          <Image
             src={imageUrl}
-            alt=""
+            alt={name || "Pizza preview"}
+            width={800}
+            height={400}
             className="mt-3 aspect-[16/8] w-full rounded-3xl object-cover"
           />
         )}
@@ -415,10 +419,28 @@ function PizzaForm({
 
 // ---------------- Dashboard ----------------
 export default function DashboardPage() {
-  const { data, refetch } = useSession();
+  const { data, isPending, refetch } = useSession();
   const router = useRouter();
   const me = data?.user as unknown as SessionUser | undefined;
   const role: Role = (me?.role as Role) || "user";
+  const sessionRetryRef = useRef(false);
+  const [sessionRetryDone, setSessionRetryDone] = useState(false);
+
+  // Stale-cache guard: if the session atom resolved to null (e.g. cached from
+  // the pre-login page), refetch exactly once before giving up — this clears
+  // the post-login infinite spinner without a manual browser reload.
+  useEffect(() => {
+    if (isPending || me || sessionRetryRef.current) return;
+    sessionRetryRef.current = true;
+    void refetch().finally(() => setSessionRetryDone(true));
+  }, [isPending, me, refetch]);
+
+  // Still signed out after the refetch: go to login (login reads `next`).
+  useEffect(() => {
+    if (!isPending && !me && sessionRetryDone) {
+      router.replace("/login?next=/dashboard");
+    }
+  }, [isPending, me, sessionRetryDone, router]);
   const [view, setView] = useState("overview");
 
   useEffect(() => {
@@ -1099,9 +1121,11 @@ function PizzaAdminList({
         >
           {p.image && (
             /* eslint-disable-next-line @next/next/no-img-element */
-            <img
+            <Image
               src={p.image}
-              alt=""
+              alt={p.name || ""}
+              width={800}
+              height={450}
               className="aspect-[16/9] w-full rounded-2xl object-cover"
             />
           )}

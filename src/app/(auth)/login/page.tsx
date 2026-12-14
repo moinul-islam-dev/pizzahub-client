@@ -4,12 +4,16 @@ import { LoginForm } from "@/components/auth/LoginForm";
 import { getCurrentUser } from "@/lib/actions/auth-actions";
 
 interface LoginPageProps {
-  searchParams: Promise<{ next?: string }>;
+  searchParams: Promise<{ next?: string; callbackUrl?: string }>;
 }
 
 async function LoginInner({ searchParams }: LoginPageProps) {
   const params = await searchParams;
-  const redirectTo = params.next?.startsWith("/") ? params.next : "/dashboard";
+  const candidate = params.next ?? params.callbackUrl;
+  const redirectTo =
+    candidate?.startsWith("/") && !candidate.startsWith("//")
+      ? candidate
+      : "/dashboard";
 
   // যদি ইউজার আগে থেকেই লগইন করা থাকে, তবে সরাসরি ড্যাশবোর্ড/টার্গেট পেজে পাঠিয়ে দেবে
   const session = await getCurrentUser();
