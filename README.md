@@ -19,11 +19,11 @@ Use the following administrator account to test the Admin Dashboard (pizza appro
 
 ## 📸 Application Screenshots
 
-| Landing Page & Hero | Browse Menu & Filters |
-| :---: | :---: |
-| ![Landing Page](./screenshots/home.png) | ![Browse Menu](./screenshots/menu.png) |
-| **Vendor & Admin Dashboard** | **Stripe Premium & Orders** |
-| ![Dashboard](./screenshots/dashboard.png) | ![Orders & Premium](./screenshots/orders-premium.png) |
+| Landing Page & Hero |
+| :---: |
+| ![Landing Page](./screenshots/home.png) |
+| **Admin Dashboard** |
+| ![Admin Dashboard](./screenshots/menu.png) |
 
 > *Tip: Replace the `./screenshots/*.png` paths above with your uploaded image links or place your four PNG screenshots inside a `screenshots/` directory at the root of your repository.*
 
