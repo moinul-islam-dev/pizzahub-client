@@ -3,6 +3,7 @@ import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
 import { Suspense, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { Avatar } from "@/components/navbar/Avatar";
 import { ApiError, api, money, type Pizza } from "@/lib/api";
 import { useSession } from "@/lib/auth-client";
 
@@ -89,7 +90,12 @@ function PizzaDetailInner() {
         </div>
         <div>
           <h1 className="font-heading text-4xl font-extrabold">{pizza.name}</h1>
-          <p className="mt-2 text-sm font-semibold text-muted-foreground">
+          <p className="mt-2 flex items-center gap-2 text-sm font-semibold text-muted-foreground">
+            <Avatar
+              src={pizza.vendorImage}
+              name={pizza.vendorName}
+              size="h-8 w-8"
+            />
             by{" "}
             <span className="text-foreground">
               {pizza.vendorName || "PizzaHub Kitchen"}

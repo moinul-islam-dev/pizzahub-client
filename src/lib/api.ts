@@ -95,6 +95,9 @@ export interface Order {
   pizzaId: string;
   vendorId: string;
   vendorName?: string;
+  vendorEmail?: string;
+  vendorImage?: string | null;
+  customerImage?: string | null;
   pizzaName: string;
   pizzaImage: string;
   price: number;

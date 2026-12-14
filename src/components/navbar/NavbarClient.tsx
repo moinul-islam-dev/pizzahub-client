@@ -128,7 +128,7 @@ export function NavbarClient({
               className="cursor-pointer rounded-full outline-none ring-offset-2 ring-offset-background focus:ring-2 focus:ring-primary"
               aria-label="Profile menu"
             >
-              <Avatar src={user.image} name={user.name || user.email} />
+              <Avatar src={user.image} name={user.name} email={user.email} />
             </DropdownMenuTrigger>
 
             <DropdownMenuContent
@@ -235,7 +235,8 @@ export function NavbarClient({
                   <div className="mb-1 flex items-center gap-3 rounded-full bg-secondary px-4 py-2.5">
                     <Avatar
                       src={user.image}
-                      name={user.name || user.email}
+                      name={user.name}
+                      email={user.email}
                       size="h-9 w-9"
                     />
                     <span className="min-w-0">

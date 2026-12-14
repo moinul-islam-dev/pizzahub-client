@@ -172,12 +172,22 @@ function OrderRow({ o, actions }: { o: Order; actions?: React.ReactNode }) {
         </span>
       </td>
       <td className="py-3 pr-3 text-sm">
-        {o.vendorName || "—"}
-        {o.customerEmail && (
-          <span className="block text-xs text-muted-foreground">
-            {o.customerName} · {o.customerEmail}
+        <span className="flex items-center gap-2.5">
+          <Avatar
+            src={o.vendorImage}
+            name={o.vendorName}
+            email={o.vendorEmail}
+            size="h-8 w-8"
+          />
+          <span>
+            {o.vendorName || "—"}
+            {o.customerEmail && (
+              <span className="block text-xs text-muted-foreground">
+                {o.customerName} · {o.customerEmail}
+              </span>
+            )}
           </span>
-        )}
+        </span>
       </td>
       <td className="py-3 pr-3 font-mono font-bold">{money(o.total)}</td>
       <td className="py-3 pr-3">
@@ -579,7 +589,7 @@ export default function DashboardPage() {
           <div className="mt-auto p-3">
             <div className="rounded-3xl bg-secondary p-4">
               <div className="flex items-center gap-3">
-                <Avatar src={me.image} name={me.name || me.email} />
+                <Avatar src={me.image} name={me.name} email={me.email} />
                 <div className="min-w-0">
                   <p className="truncate text-sm font-bold">
                     {me.name || me.email}
@@ -1192,7 +1202,8 @@ function AdminUsersTable({ roleFilter }: { roleFilter?: string }) {
                     <span className="flex items-center gap-3">
                       <Avatar
                         src={u.image}
-                        name={u.name || u.email}
+                        name={u.name}
+                        email={u.email}
                         size="h-9 w-9"
                       />
                       <span>
@@ -1418,7 +1429,7 @@ function ProfileSettings({
       className="max-w-lg rounded-[1.75rem] border border-border/60 bg-card p-6"
     >
       <div className="flex items-center gap-4">
-        <Avatar src={preview} name={name || me.email} size="h-20 w-20" />
+        <Avatar src={preview} name={name} email={me.email} size="h-20 w-20" />
         <label className={`${btnGhost} cursor-pointer`}>
           Change photo
           <input

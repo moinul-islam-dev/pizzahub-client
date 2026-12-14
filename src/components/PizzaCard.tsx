@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { Avatar } from "@/components/navbar/Avatar";
 import type { Pizza } from "@/lib/api";
 import { money } from "@/lib/api";
 
@@ -29,7 +30,12 @@ export default function PizzaCard({ pizza }: { pizza: Pizza }) {
         <p className="mt-1 line-clamp-2 text-sm text-muted-foreground">
           {pizza.description}
         </p>
-        <p className="mt-2 text-xs font-semibold text-muted-foreground">
+        <p className="mt-2 flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+          <Avatar
+            src={pizza.vendorImage}
+            name={pizza.vendorName}
+            size="h-6 w-6"
+          />
           by{" "}
           <span className="text-foreground">
             {pizza.vendorName || "PizzaHub Kitchen"}
