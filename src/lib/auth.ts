@@ -43,6 +43,23 @@ export const auth = betterAuth({
     client,
   }),
 
+  // Correct origin in production comes from BETTER_AUTH_URL (frontend domain).
+  trustedOrigins: [process.env.BETTER_AUTH_URL, "http://localhost:3000"].filter(
+    (v): v is string => Boolean(v),
+  ),
+
+  session: {
+    // Cache the session in a signed cookie so proxy/page getSession() checks
+    // don't hit MongoDB on every navigation/prefetch (the main prod latency
+    // source). Short maxAge bounds role/premium staleness; refreshSession()
+    // forces a DB-fresh read after login/signup/Stripe mutations, and Express
+    // always re-reads role/premium fresh from MongoDB for API authorization.
+    cookieCache: {
+      enabled: true,
+      maxAge: 60,
+    },
+  },
+
   emailAndPassword: {
     enabled: true,
   },

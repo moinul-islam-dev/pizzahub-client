@@ -1,7 +1,8 @@
-import { redirect } from "next/navigation";
 import { Suspense } from "react";
 import { SignupForm } from "@/components/auth/SignupForm";
-import { getCurrentUser } from "@/lib/actions/auth-actions";
+
+// Signed-in redirect is handled by src/proxy.ts (which honors ?next=) —
+// no duplicate server-side session check here (extra DB round-trip per load).
 
 interface SignupPageProps {
   searchParams: Promise<{ next?: string; callbackUrl?: string }>;
@@ -14,12 +15,6 @@ async function SignupInner({ searchParams }: SignupPageProps) {
     candidate?.startsWith("/") && !candidate.startsWith("//")
       ? candidate
       : "/dashboard";
-  // আগে থেকেই লগইন করা থাকলে সরাসরি ড্যাশবোর্ডে রিডাইরেক্ট করবে
-  const session = await getCurrentUser();
-  if (session?.user) {
-    redirect(redirectTo);
-  }
-
   return (
     <section className="mx-auto flex w-full max-w-5xl justify-center px-4 py-14 sm:px-6">
       <div className="w-full max-w-md rounded-[2rem] border border-border/60 bg-card p-7 shadow-sm sm:p-9">

@@ -119,6 +119,7 @@ export const signInSocial = async (
   try {
     const response = await auth.api.signInSocial({
       body: { provider, callbackURL },
+      headers: await headers(),
     });
 
     const { url } = response;

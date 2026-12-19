@@ -20,16 +20,20 @@ export const { useSession } = authClient;
  * $sessionSignal resets freshness and triggers a real refetch everywhere.
  */
 export async function refreshSession() {
-  try {
-    authClient.$store.notify("$sessionSignal");
-  } catch {
-    // $store unavailable (SSR) — fall through to the plain fetch below.
-  }
+  // 1) DB-fresh read first (bypasses cookieCache) so any renewed session_data
+  //    cookie written by the server carries current role/premium.
   try {
     await authClient.getSession({
+      query: { disableCookieCache: true },
       fetchOptions: { cache: "no-store" },
     } as Parameters<typeof authClient.getSession>[0]);
   } catch {
     // Session may legitimately be absent after sign-out.
+  }
+  // 2) Invalidate the client atom freshness so mounted useSession() hooks refetch.
+  try {
+    authClient.$store.notify("$sessionSignal");
+  } catch {
+    // $store unavailable (SSR) — the fetch above still refreshed the cookie.
   }
 }
